@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美 대법원 관세 판결 파급 분석 및 대응 전략 대시보드</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts: Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome (for Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #F3F4F6; /* Light gray background */
+        }
+        
+        /* Chart Container Styling as per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #1E3A8A; /* Blue-900 */
+            color: #1E3A8A;
+            font-weight: 700;
+        }
+        .tab-inactive {
+            color: #6B7280; /* Gray-500 */
+        }
+        .tab-inactive:hover {
+            color: #1E3A8A;
+        }
+
+        .step-connector {
+            flex-grow: 1;
+            height: 2px;
+            background-color: #E5E7EB;
+        }
+        .step-active .step-connector {
+            background-color: #3B82F6;
+        }
+    </style>
+    
+    <!-- Chosen Palette: Corporate Trust (Navy Blue, Slate Grey, White, Alert Red) -->
+    <!-- Application Structure Plan: 
+         1. Dashboard Header: Immediate context setting.
+         2. Tabbed Navigation: Status (Current Situation), Impact (Analysis), Strategy (Action Plan).
+            - Status: Linear timeline visualization to explain the complex legal/admin sequence.
+            - Impact: Interactive charts (Bullwhip effect) to visualize market volatility.
+            - Strategy: Interactive cards with a 'Readiness Simulator' to engage users in checking off action items.
+         3. Why: A tabbed approach prevents information overload, allowing the user to focus on understanding the problem before moving to solutions.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Timeline (HTML/CSS): To show the sequence of Court Ruling -> Plan B -> Future Threats clearly.
+         2. Line Chart (Chart.js): To demonstrate the 'Bullwhip Effect' (Front-loading vs. Demand Drop) dynamically.
+         3. Doughnut Chart (Chart.js): To visualize the 'Readiness Score' in the strategy section, encouraging interaction.
+         4. Text Blocks: Summarized directly from the report, contextually placed next to visuals.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+</head>
+<body class="text-slate-800">
+
+    <!-- App Container -->
+    <div class="max-w-7xl mx-auto min-h-screen bg-white shadow-xl flex flex-col">
+        
+        <!-- Header -->
+        <header class="bg-slate-900 text-white p-6 shadow-md">
+            <div class="flex justify-between items-center flex-wrap gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight">美 대법원 관세 판결 파급 분석</h1>
+                    <p class="text-slate-400 text-sm mt-1">Global Trade Compliance & Strategy Report</p>
+                </div>
+                <div class="bg-red-600 px-4 py-2 rounded-lg shadow-sm animate-pulse">
+                    <span class="font-bold"><i class="fas fa-exclamation-triangle mr-2"></i>Status: Plan B 가동 중 (150일)</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex border-b border-gray-200 sticky top-0 bg-white z-10 px-6 overflow-x-auto">
+            <button onclick="switchTab('status')" id="tab-status" class="tab-active py-4 px-6 focus:outline-none transition-colors duration-200 whitespace-nowrap">
+                1. 현황 및 쟁점 (Status)
+            </button>
+            <button onclick="switchTab('impact')" id="tab-impact" class="tab-inactive py-4 px-6 focus:outline-none transition-colors duration-200 whitespace-nowrap">
+                2. 파급 영향 (Impact)
+            </button>
+            <button onclick="switchTab('strategy')" id="tab-strategy" class="tab-inactive py-4 px-6 focus:outline-none transition-colors duration-200 whitespace-nowrap">
+                3. 대응 전략 (Action Plan)
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow p-6 bg-gray-50">
+
+            <!-- VIEW 1: STATUS & ISSUES -->
+            <section id="view-status" class="space-y-8 animate-fade-in">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4 border-l-4 border-blue-600 pl-3">개요 (Executive Summary)</h2>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        미국 연방대법원은 트럼프 대통령의 '국제비상경제권한법(IEEPA)'에 근거한 상호관세 조치에 대해 <span class="font-bold text-red-600">위법 및 무효 판결</span>을 내렸습니다. 
+                        그러나 행정부는 즉각적으로 <strong>무역법 122조(Plan B)</strong>를 발동하여 관세 공백을 차단했으며, 향후 더욱 강력한 특정 산업 타격형 관세(무역법 301조, 232조) 도입을 예고하고 있습니다.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h3 class="font-bold text-blue-900 mb-2"><i class="fas fa-gavel mr-2"></i>사법부 판결의 한계</h3>
+                            <ul class="text-sm text-blue-800 list-disc list-inside space-y-1">
+                                <li>상호관세 조치 위법 확정</li>
+                                <li>단, 기납부 관세 <strong>즉각 환급 명령 부재</strong></li>
+                                <li>실제 환급까지 수년 소요 전망 (장기전)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h3 class="font-bold text-red-900 mb-2"><i class="fas fa-file-signature mr-2"></i>행정부 대응 (Plan B)</h3>
+                            <ul class="text-sm text-red-800 list-disc list-inside space-y-1">
+                                <li><strong>무역법 122조 발동</strong> (즉시)</li>
+                                <li>전 세계 수입품 10~15% 일괄 관세</li>
+                                <li>유효기간: 150일 한정</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Timeline -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="text-xl font-bold text-slate-800 mb-6 border-l-4 border-blue-600 pl-3">관세 정책 진행 타임라인</h2>
+                    <div class="relative">
+                        <!-- Step 1 -->
+                        <div class="flex flex-col md:flex-row gap-4 mb-8 relative z-0">
+                            <div class="flex-none w-12 flex flex-col items-center">
+                                <div class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center font-bold shadow">1</div>
+                                <div class="h-full w-0.5 bg-gray-200 my-2"></div>
+                            </div>
+                            <div class="flex-grow pb-8 border-b border-gray-100 md:border-0">
+                                <h3 class="text-lg font-bold text-gray-500">과거 (IEEPA 발동)</h3>
+                                <p class="text-gray-500">트럼프 행정부, IEEPA 근거 상호관세 부과.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="flex flex-col md:flex-row gap-4 mb-8 relative z-0">
+                            <div class="flex-none w-12 flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg ring-4 ring-blue-100 text-xl"><i class="fas fa-balance-scale"></i></div>
+                                <div class="h-full w-0.5 bg-gray-200 my-2"></div>
+                            </div>
+                            <div class="flex-grow pb-8 border-b border-gray-100 md:border-0">
+                                <h3 class="text-lg font-bold text-blue-800">최근 대법원 판결 (위법 결정)</h3>
+                                <p class="text-gray-700">관세 무효화 판결. 환급 기대감 상승했으나 즉각적인 환급 명령 없음.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="flex flex-col md:flex-row gap-4 mb-8 relative z-0">
+                            <div class="flex-none w-12 flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center font-bold shadow-lg ring-4 ring-red-100 animate-pulse text-xl"><i class="fas fa-exclamation"></i></div>
+                                <div class="h-full w-0.5 bg-gray-200 my-2"></div>
+                            </div>
+                            <div class="flex-grow pb-8 border-b border-gray-100 md:border-0 bg-red-50 p-4 rounded-r-lg border-l-4 border-red-500">
+                                <h3 class="text-lg font-bold text-red-700">현재 (Plan B 가동)</h3>
+                                <p class="text-gray-800 font-semibold">무역법 122조 발동 (150일간)</p>
+                                <p class="text-sm text-gray-600 mt-1">전 세계 수입품 대상 10~15% 일괄 관세 부과 중.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="flex flex-col md:flex-row gap-4 relative z-0">
+                            <div class="flex-none w-12 flex flex-col items-center">
+                                <div class="w-8 h-8 rounded-full bg-gray-800 text-white flex items-center justify-center font-bold shadow"><i class="fas fa-forward"></i></div>
+                            </div>
+                            <div class="flex-grow">
+                                <h3 class="text-lg font-bold text-gray-800">미래 (150일 이후)</h3>
+                                <p class="text-gray-700">무역법 301조 및 무역확장법 232조 활용 예정.</p>
+                                <div class="mt-2 inline-block bg-gray-200 rounded px-2 py-1 text-xs font-bold text-gray-700">타겟: 기계, 2차전지 등</div>
+                                <div class="mt-2 inline-block bg-gray-200 rounded px-2 py-1 text-xs font-bold text-gray-700">특징: 정밀 타격 & 기한 없음</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: IMPACT ANALYSIS -->
+            <section id="view-impact" class="hidden space-y-8 animate-fade-in">
+                
+                <!-- Financial Impact -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <h2 class="text-xl font-bold text-slate-800 mb-4 border-l-4 border-blue-600 pl-3">화주 재무 리스크</h2>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-gray-700 mb-1">한국 주력 품목 영향</h4>
+                                <p class="text-sm text-gray-600">자동차, 반도체 등은 주로 <strong>무역확장법 232조</strong> 적용 대상으로, 금번 IEEPA 위헌 판결의 수혜(관세 면제)가 제한적임.</p>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-400">
+                                <h4 class="font-bold text-red-700 mb-1">Cash Flow 악화 (Double Trouble)</h4>
+                                <div class="flex items-center justify-between text-sm mt-2">
+                                    <div class="text-center w-1/2">
+                                        <div class="font-bold text-gray-500">기대 요인</div>
+                                        <div class="text-red-500 font-bold"><i class="fas fa-times-circle"></i> 환급 지연</div>
+                                        <div class="text-xs text-gray-400">수년 소요</div>
+                                    </div>
+                                    <div class="text-2xl text-gray-300">+</div>
+                                    <div class="text-center w-1/2">
+                                        <div class="font-bold text-gray-500">악재 요인</div>
+                                        <div class="text-red-600 font-bold"><i class="fas fa-exclamation-circle"></i> 대체 관세 부과</div>
+                                        <div class="text-xs text-gray-400">즉시 집행 (10~15%)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Market Volatility Text -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-center">
+                        <h2 class="text-xl font-bold text-slate-800 mb-4 border-l-4 border-blue-600 pl-3">해운망 혼란 매커니즘</h2>
+                        <ul class="space-y-4 text-gray-600">
+                            <li class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 p-2 rounded-lg mr-3 mt-1"><i class="fas fa-shipping-fast"></i></span>
+                                <div>
+                                    <strong class="block text-gray-800">Front-loading (밀어내기)</strong>
+                                    관세 부과 전 물량을 선적하려는 수요 폭증으로 단기 운임 급등 및 항만 혼잡 발생.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-red-100 text-red-800 p-2 rounded-lg mr-3 mt-1"><i class="fas fa-chart-line-down"></i></span>
+                                <div>
+                                    <strong class="block text-gray-800">Demand Drop (수요 절벽)</strong>
+                                    선적 집중 이후 급격한 물동량 감소.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-gray-100 text-gray-800 p-2 rounded-lg mr-3 mt-1"><i class="fas fa-anchor"></i></span>
+                                <div>
+                                    <strong class="block text-gray-800">Blank Sailing (임시 결항)</strong>
+                                    선사들이 수요 감소에 대응해 운항을 취소하며 공급망 신뢰도 하락.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Logistics Disruption Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-slate-800 border-l-4 border-blue-600 pl-3">물류망 채찍 효과 (Bullwhip Effect) 시뮬레이션</h2>
+                        <button onclick="updateChartData()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded shadow transition">
+                            <i class="fas fa-sync-alt mr-2"></i>시뮬레이션 다시보기
+                        </button>
+                    </div>
+                    
+                    <p class="text-sm text-gray-500 mb-4">
+                        * 아래 그래프는 관세 정책 발표 전후의 전형적인 물동량 및 선복량 변화 패턴을 보여줍니다.
+                    </p>
+
+                    <!-- Responsive Chart Container -->
+                    <div class="chart-container">
+                        <canvas id="bullwhipChart"></canvas>
+                    </div>
+                    
+                    <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-gray-500">
+                        <div>1단계: 관세 발표 직후</div>
+                        <div>2단계: 시행 직전 (피크)</div>
+                        <div>3단계: 시행 이후 (침체)</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: STRATEGY & ACTION PLAN -->
+            <section id="view-strategy" class="hidden space-y-8 animate-fade-in">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2 border-l-4 border-blue-600 pl-3">당사 대응 전략 3대 축</h2>
+                    <p class="text-gray-600">위기를 기회로 전환하기 위한 핵심 실행 과제입니다. 아래 항목을 체크하여 당사의 준비 상태를 확인하세요.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Strategy Card 1 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+                        <div class="bg-blue-50 p-4 border-b border-blue-100">
+                            <h3 class="font-bold text-blue-900"><i class="fas fa-shield-alt mr-2"></i>전략 1: 리스크 방어</h3>
+                            <p class="text-xs text-blue-700 mt-1">포트폴리오 및 계약 점검</p>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <p class="text-sm text-gray-600">301조/232조 타겟 산업(기계, 배터리) 의존도를 낮추고 계약 조건을 방어합니다.</p>
+                            
+                            <div class="space-y-2">
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="strategy-check w-4 h-4 text-blue-600" onchange="updateReadiness()">
+                                    <span class="text-sm font-medium">타겟 산업 매출 비중 분석</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="strategy-check w-4 h-4 text-blue-600" onchange="updateReadiness()">
+                                    <span class="text-sm font-medium">Incoterms 변경 (DDP → DAP)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Strategy Card 2 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+                        <div class="bg-indigo-50 p-4 border-b border-indigo-100">
+                            <h3 class="font-bold text-indigo-900"><i class="fas fa-plane-departure mr-2"></i>전략 2: 항공물류 전환</h3>
+                            <p class="text-xs text-indigo-700 mt-1">수익성 방어 및 Spot 공략</p>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <p class="text-sm text-gray-600">해상 지연의 대안으로 긴급 납기가 필요한 첨단 부품 화주를 공략합니다.</p>
+                            
+                            <div class="space-y-2">
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="strategy-check w-4 h-4 text-indigo-600" onchange="updateReadiness()">
+                                    <span class="text-sm font-medium">반도체/배터리 화주 타겟팅</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="strategy-check w-4 h-4 text-indigo-600" onchange="updateReadiness()">
+                                    <span class="text-sm font-medium">긴급(Spot) 항공 화물 유치</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Strategy Card 3 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+                        <div class="bg-teal-50 p-4 border-b border-teal-100">
+                            <h3 class="font-bold text-teal-900"><i class="fas fa-map-marked-alt mr-2"></i>전략 3: 솔루션 강화</h3>
+                            <p class="text-xs text-teal-700 mt-1">가시성 및 우회 경로</p>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <p class="text-sm text-gray-600">불확실성에 대응할 수 있는 우회 경로와 디지털 추적 기능을 제공합니다.</p>
+                            
+                            <div class="space-y-2">
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="strategy-check w-4 h-4 text-teal-600" onchange="updateReadiness()">
+                                    <span class="text-sm font-medium">멕시코 등 우회 라우팅 확보</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer p-2 rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="strategy-check w-4 h-4 text-teal-600" onchange="updateReadiness()">
+                                    <span class="text-sm font-medium">화물 추적(Visibility) 제안</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Readiness Score Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">대응 준비 완료율 (Readiness Score)</h3>
+                    
+                    <div class="chart-container" style="height: 250px; max-width: 250px;">
+                        <canvas id="readinessChart"></canvas>
+                    </div>
+                    
+                    <p id="readiness-text" class="text-center mt-4 text-sm font-bold text-gray-500">
+                        체크박스를 선택하여 실행 계획을 점검하세요.
+                    </p>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-gray-400 p-6 text-center text-xs">
+            <p>&copy; 2024 Global Logistics Strategy Division. Based on US Supreme Court Ruling Report.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            currentTab: 'status',
+            readinessScore: 0,
+            bullwhipChart: null,
+            readinessChart: null
+        };
+
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            // Update State
+            state.currentTab = tabId;
+
+            // UI Update: Tabs
+            ['status', 'impact', 'strategy'].forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                const view = document.getElementById(`view-${id}`);
+                
+                if (id === tabId) {
+                    btn.classList.remove('tab-inactive');
+                    btn.classList.add('tab-active');
+                    view.classList.remove('hidden');
+                } else {
+                    btn.classList.add('tab-inactive');
+                    btn.classList.remove('tab-active');
+                    view.classList.add('hidden');
+                }
+            });
+
+            // Trigger Chart Updates/Init if needed
+            if (tabId === 'impact' && !state.bullwhipChart) {
+                initBullwhipChart();
+            }
+            if (tabId === 'strategy' && !state.readinessChart) {
+                initReadinessChart();
+            }
+        }
+
+        // --- Chart 1: Bullwhip Effect (Line Chart) ---
+        function initBullwhipChart() {
+            const ctx = document.getElementById('bullwhipChart').getContext('2d');
+            
+            const data = {
+                labels: ['발표 전', '발표 직후', '시행 D-30', '시행 D-10', '시행 직후', '1개월 후', '3개월 후'],
+                datasets: [
+                    {
+                        label: '화주 수요 (물동량)',
+                        data: [50, 65, 95, 100, 30, 40, 45], // Front-loading then Drop
+                        borderColor: 'rgb(220, 38, 38)', // Red
+                        backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: '선사 공급 (선복량)',
+                        data: [60, 60, 65, 70, 70, 40, 50], // Lagging, then Blank Sailing cut
+                        borderColor: 'rgb(37, 99, 235)', // Blue
+                        borderDash: [5, 5],
+                        tension: 0.2
+                    }
+                ]
+            };
+
+            const config = {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                footer: function(tooltipItems) {
+                                    const index = tooltipItems[0].dataIndex;
+                                    if(index === 3) return '밀어내기 피크 (Front-loading)';
+                                    if(index === 5) return '수요 절벽 & 임시 결항 (Blank Sailing)';
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: '지수 (Index)' }
+                        }
+                    }
+                }
+            };
+
+            state.bullwhipChart = new Chart(ctx, config);
+        }
+
+        function updateChartData() {
+            if(state.bullwhipChart) {
+                // Simulate a slight variation to show interactivity
+                const newData = [50, 70, 90, 100, 20, 35, 50];
+                state.bullwhipChart.data.datasets[0].data = newData;
+                state.bullwhipChart.update();
+            }
+        }
+
+        // --- Chart 2: Readiness Score (Doughnut) ---
+        function initReadinessChart() {
+            const ctx = document.getElementById('readinessChart').getContext('2d');
+            
+            const config = {
+                type: 'doughnut',
+                data: {
+                    labels: ['완료', '미완료'],
+                    datasets: [{
+                        data: [0, 6], // 6 Total items
+                        backgroundColor: ['#10B981', '#E5E7EB'], // Green, Gray
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    }
+                },
+                plugins: [{
+                    id: 'textCenter',
+                    beforeDraw: function(chart) {
+                        var width = chart.width,
+                            height = chart.height,
+                            ctx = chart.ctx;
+            
+                        ctx.restore();
+                        var fontSize = (height / 114).toFixed(2);
+                        ctx.font = "bold " + fontSize + "em sans-serif";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = "#374151";
+            
+                        var text = Math.round((state.readinessScore / 6) * 100) + "%",
+                            textX = Math.round((width - ctx.measureText(text).width) / 2),
+                            textY = height / 2;
+            
+                        ctx.fillText(text, textX, textY);
+                        ctx.save();
+                    }
+                }]
+            };
+
+            state.readinessChart = new Chart(ctx, config);
+        }
+
+        function updateReadiness() {
+            const checkboxes = document.querySelectorAll('.strategy-check');
+            let checkedCount = 0;
+            checkboxes.forEach(cb => {
+                if(cb.checked) checkedCount++;
+            });
+
+            state.readinessScore = checkedCount;
+            
+            // Update Text
+            const textElem = document.getElementById('readiness-text');
+            if(checkedCount === 0) textElem.innerText = "대응 전략을 선택하여 준비를 시작하세요.";
+            else if(checkedCount < 6) textElem.innerText = "대응 준비 진행 중...";
+            else textElem.innerText = "모든 대응 전략 준비 완료!";
+
+            // Update Chart
+            if(state.readinessChart) {
+                state.readinessChart.data.datasets[0].data = [checkedCount, 6 - checkedCount];
+                state.readinessChart.update();
+            }
+        }
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Default tab
+            switchTab('status');
+        });
+
+    </script>
+</body>
+</html>
